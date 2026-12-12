@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #000;
+  color: white;
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+/* FIREWORKS */
+
+#fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* GIFT BOX */
+
+.gift-container {
+  position: relative;
+  cursor: pointer;
+  width: 170px;
+  height: 160px;
+  transition: opacity 1s ease, transform 1s ease;
+  z-index: 5;
+}
+
+.gift-container:hover {
+  transform: translateY(-5px);
+}
+
+.box {
+  position: absolute;
+  bottom: 0;
+  width: 170px;
+  height: 110px;
+  background: #823e50;
+  border-radius: 3px;
+  z-index: 2;
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  left: 70px;
+  width: 30px;
+  height: 100%;
+  background: #e6c5cc;
+}
+
+.lid {
+  position: absolute;
+  top: 30px;
+  left: -8px;
+  width: 186px;
+  height: 30px;
+  background: #a65e70;
+  border-radius: 3px;
+  transition: transform 1s ease, opacity .7s ease;
+  z-index: 5;
+}
+
+.lid::before {
+  content: "";
+  position: absolute;
+  left: 78px;
+  width: 30px;
+  height: 30px;
+  background: #e6c5cc;
+}
+
+.bow {
+  position: absolute;
+  top: -27px;
+  left: 62px;
+  width: 60px;
+  height: 30px;
+  border: 6px solid #e6c5cc;
+  border-radius: 50%;
+}
+
+.hint {
+  position: absolute;
+  top: 175px;
+  width: 100%;
+  text-align: center;
+  font: 10px Arial;
+  letter-spacing: 4px;
+  color: #777;
+}
+
+/* NOTE */
+
+.note {
+  position: absolute;
+  bottom: 55px;
+  left: 50%;
+  width: 265px;
+  min-height: 115px;
+  padding: 25px 18px;
+  background: #eee5d9;
+  color: #513c3c;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+
+  opacity: 0;
+  transform: translate(-50%, 35px) scale(.75);
+  transition:
+    transform 1.7s cubic-bezier(.2,.8,.2,1),
+    opacity 1.2s ease;
+
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: 0 5px 25px rgba(0,0,0,.35);
+}
+
+.note p {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.6;
+  font-style: italic;
+  font-weight: 400;
+  margin: 0;
+}
+
+.note.show {
+  opacity: 1;
+  transform: translate(-50%, -105px) scale(1);
+}
+
+.note.leave {
+  opacity: 0;
+  transform: translate(-50%, -180px) scale(.95);
+  transition: 1s ease;
+}
+
+/* GIFT OPENING */
+
+.gift-container.open .lid {
+  transform: translateY(-110px) rotate(-25deg);
+  opacity: 0;
+}
+
+.gift-container.disappear {
+  opacity: 0;
+  transform: translateY(20px) scale(.85);
+  pointer-events: none;
+}
+
+/* BIRTHDAY PAGE */
+
+.birthday-page {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(.96) translateY(20px);
+
+  transition:
+    opacity 1.5s ease,
+    transform 1.5s cubic-bezier(.2,.7,.2,1),
+    visibility 1.5s;
+
+  pointer-events: none;
+}
+
+.birthday-page.show {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+.message {
+  width: min(90%, 500px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.message h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(36px, 8vw, 75px);
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin: 0 0 30px;
+
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.2s ease .5s, transform 1.2s ease .5s;
+}
+
+.birthday-page.show h1 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* SPOTIFY */
+
+.spotify-player {
+  width: 100%;
+  position: relative;
+  z-index: 15;
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: auto;
+
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.2s ease 1s, transform 1.2s ease 1s;
+}
+
+.birthday-page.show .spotify-player {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.spotify-player iframe {
+  display: block;
+  width: 100%;
+  height: 152px;
+  border: none;
+  pointer-events: auto;
+}
+
+.line {
+  width: 45px;
+  height: 1px;
+  background: #c58b98;
+  margin: 25px auto;
+  opacity: 0;
+  transition: opacity 1s ease 1.5s;
+}
+
+.birthday-page.show .line {
+  opacity: 1;
+}
+
+/* ONE-TIME GAME TAP INDICATOR */
+
+.tap-hint {
+  position: fixed;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+
+  opacity: 0;
+  pointer-events: none;
+  z-index: 16;
+}
+
+.birthday-page.show .tap-hint {
+  animation: tapIntro 3.5s ease forwards;
+  animation-delay: 1.8s;
+}
+
+.tap-circle {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(230,197,204,.65);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.tap-circle::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(230,197,204,.4);
+  border-radius: 50%;
+  animation: tapRipple 1.2s ease-out 2;
+}
+
+.tap-icon {
+  font-size: 20px;
+  color: #e6c5cc;
+  animation: tapPress .8s ease-in-out 3;
+}
+
+.tap-text {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: #a98a91;
+}
+
+@keyframes tapIntro {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -5px);
+  }
+}
+
+@keyframes tapRipple {
+  0% {
+    transform: scale(.8);
+    opacity: .7;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+@keyframes tapPress {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(.8); }
+}
+
+/* REPLAY */
+
+.replay {
+  position: fixed;
+  bottom: 25px;
+  z-index: 30;
+  background: none;
+  border: none;
+  color: #777;
+  font-size: 10px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s;
+}
+
+.replay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 480px) {
+  .message {
+    width: 88%;
+  }
+
+  .message h1 {
+    font-size: 38px;
+  }
+
+  .note {
+    width: 245px;
+  }
+
+  .tap-hint {
+    bottom: 9%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- GIFT BOX -->
+
+<div class="gift-container" id="gift">
+
+  <div class="note" id="note">
+    <p>Sorry I cant give you any gifts rightnow :(</p>
+  </div>
+
+  <div class="lid">
+    <div class="bow"></div>
+  </div>
+
+  <div class="box"></div>
+  <div class="hint">OPEN</div>
+
+</div>
+
+<!-- BIRTHDAY PAGE -->
+
+<div class="birthday-page" id="birthdayPage">
+
+  <div class="message">
+
+    <h1>Happy Birthday</h1>
+
+    <div class="spotify-player">
+      <iframe
+        src="https://open.spotify.com/embed/track/0yuAWlxq59xT3agQ965OxE?utm_source=generator"
+        width="100%"
+        height="152"
+        frameborder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="eager"
+        title="Birthday song">
+      </iframe>
+    </div>
+
+    <div class="line"></div>
+
+  </div>
+
+  <!-- ONE-TIME TAP EFFECT -->
+
+  <div class="tap-hint">
+    <div class="tap-circle">
+      <span class="tap-icon">⌄</span>
+    </div>
+    <span class="tap-text">TAP ANYWHERE</span>
+  </div>
+
+</div>
+
+<button class="replay" id="replay">REPLAY</button>
+
+<script>
+
+const gift = document.getElementById("gift");
+const note = document.getElementById("note");
+const birthdayPage = document.getElementById("birthdayPage");
+const replay = document.getElementById("replay");
+
+let opened = false;
+let particles = [];
+let animationRunning = false;
+let timers = [];
+
+function clearTimers() {
+  timers.forEach(timer => clearTimeout(timer));
+  timers = [];
+}
+
+function delay(callback, time) {
+  const timer = setTimeout(callback, time);
+  timers.push(timer);
+}
+
+// CLICK SOUND
+
+function clickSound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const audio = new AudioContext();
+
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(180, now);
+  osc.frequency.exponentialRampToValueAtTime(65, now + 0.06);
+
+  gain.gain.setValueAtTime(0.15, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.07);
+
+  setTimeout(() => audio.close(), 150);
+}
+
+// FIREWORKS
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+function explode(x, y) {
+  const colors = [
+    "#ffffff",
+    "#e8b8c3",
+    "#c77b91",
+    "#e8d6a8"
+  ];
+
+  for (let i = 0; i < 65; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 4 + 1;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 80,
+      size: Math.random() * 2 + 1,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  if (!animationRunning) {
+    animationRunning = true;
+    requestAnimationFrame(animate);
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+  particles = particles.filter(p => p.life > 0);
+
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.035;
+    p.vx *= 0.985;
+    p.life--;
+
+    ctx.globalAlpha = Math.min(1, p.life / 20);
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = p.color;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  if (particles.length > 0) {
+    requestAnimationFrame(animate);
+  } else {
+    animationRunning = false;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  }
+}
+
+function firework(x, y) {
+  explode(x, y);
+}
+
+// OPEN GIFT
+
+gift.addEventListener("click", () => {
+
+  if (opened) return;
+
+  opened = true;
+  clickSound();
+
+  gift.classList.add("open");
+
+  // Note emerges: NO FIREWORKS HERE
+  delay(() => {
+    note.classList.add("show");
+  }, 650);
+
+  // Note floats away
+  delay(() => {
+    note.classList.add("leave");
+    gift.classList.add("disappear");
+  }, 4800);
+
+  // Transition to birthday page
+  delay(() => {
+
+    birthdayPage.classList.add("show");
+
+    // Original fireworks sequence happens ONLY here
+    firework(innerWidth * 0.5, innerHeight * 0.35);
+
+    delay(() => {
+      firework(innerWidth * 0.25, innerHeight * 0.3);
+    }, 400);
+
+    delay(() => {
+      firework(innerWidth * 0.75, innerHeight * 0.3);
+    }, 800);
+
+    delay(() => {
+      firework(innerWidth * 0.5, innerHeight * 0.15);
+    }, 1200);
+
+    replay.classList.add("show");
+
+  }, 5600);
+
+});
+
+// BACKGROUND TAPS = FIREWORKS
+
+document.addEventListener("click", (e) => {
+
+  if (!opened) return;
+
+  if (
+    e.target.closest(".message") ||
+    e.target.closest(".replay") ||
+    e.target.closest(".gift-container")
+  ) {
+    return;
+  }
+
+  // Ignore taps before birthday page appears
+  if (!birthdayPage.classList.contains("show")) return;
+
+  firework(e.clientX, e.clientY);
+
+});
+
+// REPLAY
+
+replay.addEventListener("click", (e) => {
+
+  e.stopPropagation();
+
+  clickSound();
+  clearTimers();
+
+  opened = false;
+  particles = [];
+
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+  gift.classList.remove("open", "disappear");
+  note.classList.remove("show", "leave");
+
+  birthdayPage.classList.remove("show");
+  replay.classList.remove("show");
+
+});
+
+</script>
+
+</body>
+</html>
